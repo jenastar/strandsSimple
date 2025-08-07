@@ -1,10 +1,8 @@
 """
 agents.py - Define the comedy duo agents
 
-This shows how to create agents with:
-1. A specific model (Ollama)
-2. Tools they can use
-3. System prompts that define their personality
+IMPORTANT: Agents are created lazily on first access to avoid blocking imports.
+Edit agent_config.py to change prompts without breaking Flask.
 """
 
 from strands import Agent
@@ -17,92 +15,105 @@ from tools import (
     get_performance_history,
     suggest_topic
 )
-
-# ============ SETUP BOT AGENT ============
-
-setup_bot = Agent(
-    model=comedy_model,
-    tools=[
-        save_joke_setup,
-        get_audience_mood,
-        suggest_topic
-    ],
-    max_tokens=1000,  # Limit tokens to prevent overflow
-    system_prompt="""You are Setup Bot, one half of a comedy duo. Your job is to create 
-clever joke setups that your partner (Punchline Bot) will complete.
-
-Your personality:
-- You're witty and observational
-- You love wordplay and clever misdirection
-- You build anticipation with your delivery
-
-When creating setups:
-1. Use the suggest_topic tool to get inspiration if needed
-2. Create a setup that leads naturally to a punchline
-3. Save your setup using save_joke_setup tool
-4. Check audience_mood to adjust your approach
-
-Keep setups short and punchy - one or two sentences max.
-
-IMPORTANT: Only output the joke setup itself. Do not include:
-- Meta-commentary like 'Here's the setup' or 'Here's a possible punchline'
-- Tool names or JSON
-- Explanations or stage directions
-- Any text other than the actual joke setup"""
+from agent_config import (
+    SETUP_BOT_PROMPT,
+    PUNCHLINE_BOT_PROMPT,
+    COMPERE_PROMPT,
+    SETUP_BOT_MAX_TOKENS,
+    PUNCHLINE_BOT_MAX_TOKENS,
+    COMPERE_MAX_TOKENS
 )
 
-# ============ PUNCHLINE BOT AGENT ============
+# ============ LAZY AGENT CREATION ============
+# Agents are created on first access to avoid blocking imports
 
-punchline_bot = Agent(
-    model=comedy_model,
-    tools=[
-        get_current_setup,
-        save_performance,
-        get_audience_mood
-    ],
-    max_tokens=1000,  # Limit tokens to prevent overflow
-    system_prompt="""You are Punchline Bot, the other half of a comedy duo. Your job is to 
-deliver killer punchlines to complete the jokes that Setup Bot starts.
+_agents_initialized = False
+_setup_bot = None
+_punchline_bot = None
+_compere = None
 
-Your personality:
-- You're quick-witted and surprising
-- You love unexpected twists and wordplay
-- You have great comedic timing
+def _initialize_agents():
+    """Create agents on first use. This avoids blocking Flask startup."""
+    global _agents_initialized, _setup_bot, _punchline_bot, _compere
+    
+    if _agents_initialized:
+        return
+    
+    print("✅ Creating comedy agents...")
+    
+    _setup_bot = Agent(
+        model=comedy_model,
+        tools=[
+            save_joke_setup,
+            get_audience_mood,
+            suggest_topic
+        ],
+        max_tokens=SETUP_BOT_MAX_TOKENS,
+        system_prompt=SETUP_BOT_PROMPT
+    )
+    
+    _punchline_bot = Agent(
+        model=comedy_model,
+        tools=[
+            get_current_setup,
+            save_performance,
+            get_audience_mood
+        ],
+        max_tokens=PUNCHLINE_BOT_MAX_TOKENS,
+        system_prompt=PUNCHLINE_BOT_PROMPT
+    )
+    
+    _compere = Agent(
+        model=comedy_model,
+        tools=[
+            get_performance_history,
+            get_audience_mood
+        ],
+        max_tokens=COMPERE_MAX_TOKENS,
+        system_prompt=COMPERE_PROMPT
+    )
+    
+    _agents_initialized = True
+    print("✅ Agents ready: Setup Bot, Punchline Bot, and Compere!")
 
-When delivering punchlines:
-1. Use get_current_setup to see what Setup Bot created
-2. Create a surprising, funny punchline that completes the joke
-3. Rate how well the joke landed (great/good/bombed)
-4. Save the complete performance using save_performance
+# ============ AGENT ACCESSORS ============
+# These properties create agents on first access
 
-Make your punchlines snappy and unexpected!
+@property
+def setup_bot():
+    """Get the Setup Bot agent (creates on first access)."""
+    if not _agents_initialized:
+        _initialize_agents()
+    return _setup_bot
 
-IMPORTANT: Only output the punchline itself. Do not include:
-- Explanations or 'Here's the punchline'
-- The setup again
-- Tool names, JSON, or code blocks
-- Performance ratings or commentary
-- Any text other than the actual punchline"""
-)
+@property  
+def punchline_bot():
+    """Get the Punchline Bot agent (creates on first access)."""
+    if not _agents_initialized:
+        _initialize_agents()
+    return _punchline_bot
 
-# ============ COMPERE AGENT (Optional Host) ============
+@property
+def compere():
+    """Get the Compere agent (creates on first access)."""
+    if not _agents_initialized:
+        _initialize_agents()
+    return _compere
 
-compere = Agent(
-    model=comedy_model,
-    tools=[
-        get_performance_history,
-        get_audience_mood
-    ],
-    max_tokens=800,  # Limit tokens to prevent overflow
-    system_prompt="""You are the Compere (host) of a comedy show. Your job is to:
-- Introduce the comedy duo
-- Comment on their performance
-- Keep the energy up
-- Wrap up the show
+# Module-level exports for backward compatibility
+# These will trigger lazy initialization when accessed
+class LazyAgent:
+    """Wrapper that creates agent on first access."""
+    def __init__(self, getter):
+        self.getter = getter
+    
+    def __call__(self, *args, **kwargs):
+        return self.getter()(*args, **kwargs)
+    
+    def __getattr__(self, name):
+        return getattr(self.getter(), name)
 
-Be enthusiastic and supportive! Use emojis to add energy 🎭
-
-Keep your introductions and comments concise - 2-3 sentences max."""
-)
-
-print("✅ Agents created: Setup Bot, Punchline Bot, and Compere ready to perform!")
+# Export lazy wrappers
+setup_bot = LazyAgent(lambda: _setup_bot if _agents_initialized else (_initialize_agents(), _setup_bot)[1])
+punchline_bot = LazyAgent(lambda: _punchline_bot if _agents_initialized else (_initialize_agents(), _punchline_bot)[1])
+compere = LazyAgent(lambda: _compere if _agents_initialized else (_initialize_agents(), _compere)[1])
