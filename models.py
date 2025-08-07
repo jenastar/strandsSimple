@@ -1,18 +1,55 @@
 """
-models.py - Define the LLM model to use
+models.py - Modular model configuration
 
-This shows how to configure Ollama with Strands.
+This demonstrates how easy it is to switch between model providers in Strands.
+Just change MODEL_CHOICE to switch between Ollama and OpenAI.
 """
 
-from strands.models.ollama import OllamaModel
+import os
+from dotenv import load_dotenv
 
-# Configure the Ollama model
-# This connects to your local Ollama instance
-comedy_model = OllamaModel(
-    host="http://localhost:32768",  # Your Ollama container
-    model_id="llama3.2:3b",         # The model we have installed
-    temperature=0.8,                # Higher for more creative responses
-    max_tokens=200                  # Keep responses concise
-)
+# Load environment variables
+load_dotenv()
 
-print("✅ Model configured: Using Ollama llama3.2:3b for comedy generation")
+# ============================================
+# CHANGE THIS TO SWITCH MODELS
+# ============================================
+MODEL_CHOICE = "openai"  # Options: "ollama" or "openai"
+# ============================================
+
+def get_comedy_model():
+    """Get the configured model based on MODEL_CHOICE."""
+    
+    if MODEL_CHOICE == "ollama":
+        from strands.models.ollama import OllamaModel
+        
+        model = OllamaModel(
+            host="http://localhost:32768",
+            model_id="llama3.2:3b",
+            temperature=0.8,
+            max_tokens=200
+        )
+        print("✅ Using Ollama llama3.2:3b (local)")
+        
+    elif MODEL_CHOICE == "openai":
+        from strands.models.openai import OpenAIModel
+        
+        api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise ValueError("OPENAI_API_KEY not found in environment variables")
+        
+        model = OpenAIModel(
+            api_key=api_key,
+            model_id="gpt-4o-mini",  # Fast and affordable
+            temperature=0.8,
+            max_tokens=200
+        )
+        print("✅ Using OpenAI GPT-4o-mini (API)")
+        
+    else:
+        raise ValueError(f"Unknown MODEL_CHOICE: {MODEL_CHOICE}")
+    
+    return model
+
+# Create the model instance
+comedy_model = get_comedy_model()
