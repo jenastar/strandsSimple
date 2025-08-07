@@ -12,8 +12,6 @@ import json
 import time
 import threading
 import queue
-from agents import setup_bot, punchline_bot, compere
-from tools import suggest_topic, get_performance_history
 
 app = Flask(__name__)
 CORS(app)
@@ -36,6 +34,9 @@ def perform_comedy_show_web(num_jokes=2):
     """
     Run the comedy show and stream events to the web UI.
     """
+    # Import agents here to avoid blocking Flask startup
+    from agents import setup_bot, punchline_bot, compere
+    from tools import suggest_topic, get_performance_history
     
     # Introduction
     add_event('show_start', 'narrator', '🎭 WELCOME TO THE AI COMEDY CLUB! 🎭')
@@ -90,10 +91,16 @@ def perform_comedy_show_web(num_jokes=2):
                 "Here's the punchline:",
                 "Here's the complete performance:",
                 "I'll deliver the punchline:",
+                "Save Joke Setup:",
             ]
             for prefix in prefixes_to_remove:
                 if setup_response.startswith(prefix):
                     setup_response = setup_response[len(prefix):].strip()
+            
+            # Remove tool artifacts
+            if '{"name"' in setup_response:
+                # Extract just the joke text before any JSON
+                setup_response = setup_response.split('{"name"')[0].strip()
             print(f"🔍 DEBUG: Setup response: {setup_response[:100]}...", flush=True)
             add_event('speak', 'setup_bot', setup_response)
         except Exception as e:
@@ -136,10 +143,16 @@ def perform_comedy_show_web(num_jokes=2):
             if '```' in punchline_response:
                 # Extract text before code blocks
                 punchline_response = punchline_response.split('```')[0].strip()
-            if '"name":' in punchline_response and '"parameters":' in punchline_response:
-                # Remove JSON tool calls
-                import re
-                punchline_response = re.sub(r'\{[^}]*"name":[^}]*\}', '', punchline_response).strip()
+            if '{"name"' in punchline_response:
+                # Extract just the punchline before any JSON
+                punchline_response = punchline_response.split('{"name"')[0].strip()
+            if '"parameters"' in punchline_response:
+                # Also check for parameters
+                punchline_response = punchline_response.split('"parameters"')[0].strip()
+            
+            # Clean up any remaining artifacts
+            punchline_response = punchline_response.replace('Tool #1:', '').replace('Tool #2:', '')
+            punchline_response = punchline_response.replace('get_current_setup', '').strip()
             print(f"🔍 DEBUG: Punchline response: {punchline_response[:100]}...", flush=True)
             add_event('speak', 'punchline_bot', punchline_response)
         except Exception as e:
@@ -192,6 +205,8 @@ def start_show():
     while not event_queue.empty():
         event_queue.get()
     
+    print("🎬 Starting comedy show in background thread...", flush=True)
+    
     # Start show in background
     thread = threading.Thread(target=perform_comedy_show_web, args=(2,))
     thread.daemon = True
@@ -215,11 +230,10 @@ def stream():
     return Response(generate(), mimetype="text/event-stream")
 
 if __name__ == '__main__':
-    # Note: Agents are already initialized when imported at top of file
-    # The print statements happen during import
-    
-    print("\n🌐 Open your browser to: http://localhost:5555")
+    print("🚀 Starting Comedy Show Web UI...")
+    print("🌐 Open your browser to: http://localhost:5555")
     print("🔊 Audio will play in your browser using Web Speech API")
+    print("📝 Agents will be loaded when you start a show")
     print("\nPress Ctrl+C to stop the server\n")
     
     # Run with debug=False to avoid reloader issues with Strands
