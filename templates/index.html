@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Comedy Club 🎭</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎭 AI Comedy Club 🎭</h1>
+            <p class="subtitle">Watch and listen to AI comedians perform live!</p>
+        </header>
+
+        <div class="controls">
+            <button id="startShow" class="btn btn-primary">🎪 Start Comedy Show</button>
+            <button id="toggleAudio" class="btn btn-secondary">🔊 Audio: ON</button>
+            <select id="voiceSelect" class="voice-select">
+                <option value="auto">Auto-select voices</option>
+            </select>
+        </div>
+
+        <div class="stage">
+            <div id="currentSpeaker" class="speaker-indicator"></div>
+            <div id="transcript" class="transcript">
+                <div class="welcome-message">
+                    <p>👋 Welcome to the AI Comedy Club!</p>
+                    <p>Click "Start Comedy Show" to begin.</p>
+                    <p>🔊 Make sure your sound is on for the full experience!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="performance-stats" id="performanceStats" style="display: none;">
+            <h3>📊 Tonight's Performance</h3>
+            <div id="jokeHistory"></div>
+        </div>
+
+        <footer>
+            <p>Powered by Strands + Ollama | Audio via Web Speech API</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/comedy-show.js') }}"></script>
+</body>
+</html>

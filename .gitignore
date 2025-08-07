@@ -16,3 +16,6 @@ wheels/
 
 # REPL state files
 repl_state/
+temp_venv/
+*.log
+comedy_show_audio/

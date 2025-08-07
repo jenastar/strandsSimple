@@ -10,6 +10,7 @@ This demonstrates:
 
 from agents import setup_bot, punchline_bot, compere
 from tools import suggest_topic, get_performance_history
+from audio import get_audio_player
 import time
 
 def print_with_delay(text, delay=1):
@@ -17,7 +18,7 @@ def print_with_delay(text, delay=1):
     print(text)
     time.sleep(delay)
 
-def perform_comedy_show(num_jokes=2):
+def perform_comedy_show(num_jokes=2, audio_enabled=True):
     """
     Run a comedy show with our agent duo.
     
@@ -25,16 +26,25 @@ def perform_comedy_show(num_jokes=2):
     1. Actually use the LLM to generate content
     2. Use tools to communicate
     3. Build on each other's work
+    4. Speak their lines with TTS if audio is enabled
     """
+    
+    # Initialize audio if enabled
+    audio = get_audio_player() if audio_enabled else None
     
     print("\n" + "="*60)
     print("🎭 WELCOME TO THE AI COMEDY CLUB! 🎭")
     print("="*60)
     
+    if audio:
+        audio.speak("Welcome to the A.I. Comedy Club!", 'narrator')
+    
     # Compere introduces the show
     print_with_delay("\n🎤 Compere: Ladies and gentlemen...")
     intro = compere("Welcome the audience to the show and introduce our comedy duo!")
     print(f"🎤 Compere: {intro}")
+    if audio:
+        audio.speak(intro, 'compere')
     print_with_delay("")
     
     # Perform multiple jokes
@@ -44,25 +54,40 @@ def perform_comedy_show(num_jokes=2):
         # Get a topic suggestion
         topic = suggest_topic()
         print_with_delay(f"📝 Topic: {topic}", 0.5)
+        if audio:
+            audio.speak(f"Tonight's topic: {topic}", 'narrator')
         
-        # Setup Bot creates a setup
+        ################# SETUP BOT CALL #################
         print_with_delay("\n🎭 Setup Bot thinking...", 1)
         setup_response = setup_bot(
             f"Create a clever joke setup about {topic}. "
             f"Save it using the save_joke_setup tool."
         )
         print(f"🎭 Setup Bot: {setup_response}")
+        if audio:
+            audio.speak(setup_response, 'setup_bot')
         
         # Small pause for comedic timing
         print_with_delay("...", 2)
+        if audio:
+            audio.add_comedic_pause(1.5)
         
-        # Punchline Bot delivers the punchline
+        ################# PUNCHLINE BOT CALL #################
         print_with_delay("🎪 Punchline Bot thinking...", 1)
         punchline_response = punchline_bot(
             "Get the current setup and deliver a hilarious punchline! "
             "Then save the performance with your rating."
         )
         print(f"🎪 Punchline Bot: {punchline_response}")
+        if audio:
+            audio.speak(punchline_response, 'punchline_bot')
+            # Add audience reaction based on context
+            if "excellent" in punchline_response.lower() or "great" in punchline_response.lower():
+                audio.play_audience_reaction('applause')
+            elif "okay" in punchline_response.lower():
+                audio.play_audience_reaction('laugh')
+            else:
+                audio.play_audience_reaction('groan')
         
         # Audience reaction based on the rating
         print_with_delay("", 1)
@@ -78,6 +103,9 @@ def perform_comedy_show(num_jokes=2):
         "then give a fun closing statement."
     )
     print(f"🎤 Compere: {finale}")
+    if audio:
+        audio.speak(finale, 'compere')
+        audio.play_audience_reaction('applause')
     
     # Display performance summary
     print("\n" + "="*60)
@@ -129,12 +157,21 @@ Key Points:
     """)
 
 if __name__ == "__main__":
+    import sys
+    
+    # Check for command line arguments
+    audio_enabled = "--no-audio" not in sys.argv
+    
     print("🚀 Starting Comedy Show...")
     print("(Using Ollama LLM for actual AI-generated comedy)")
+    if audio_enabled:
+        print("🔊 Audio is ENABLED - You'll hear the show!")
+    else:
+        print("🔇 Audio is DISABLED (use --no-audio flag to disable)")
     
     try:
         # Run the show
-        perform_comedy_show(num_jokes=2)
+        perform_comedy_show(num_jokes=2, audio_enabled=audio_enabled)
         
         # Explain the architecture
         explain_architecture()
@@ -145,3 +182,5 @@ if __name__ == "__main__":
         print("1. Ollama is running (docker container)")
         print("2. The llama3.2:3b model is installed")
         print("3. Ollama is accessible on port 32768")
+        if audio_enabled:
+            print("4. pyttsx3 is installed (pip install pyttsx3)")
