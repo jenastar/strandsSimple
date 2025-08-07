@@ -1,123 +1,67 @@
 """
-tools.py - Define tools that agents can use
+Comedy Show Tools - Clean demonstration of Strands tools
 
-Tools are functions that agents can call to perform specific actions.
-The @tool decorator makes them available to agents.
+Tools are simple functions decorated with @strands_agent_tool.
+They enable agents to interact and share state.
 """
 
-from strands import tool
+from strands import strands_agent_tool
+import random
 
-# Shared state for the comedy performance
-performance_state = {
-    "current_setup": None,
-    "performance_history": [],
-    "audience_mood": "neutral"
-}
+# Shared state between agents
+current_setup = None
+performance_history = []
+audience_mood = "excited"
 
-# ============ SETUP BOT TOOLS ============
+@strands_agent_tool
+def suggest_topic() -> str:
+    """Suggest a random topic for comedy."""
+    topics = [
+        "technology and programmers",
+        "coffee shops",
+        "online shopping", 
+        "working from home",
+        "social media",
+        "food delivery apps",
+        "video calls",
+        "passwords",
+        "autocorrect",
+        "wifi problems"
+    ]
+    return random.choice(topics)
 
-@tool
+@strands_agent_tool  
 def save_joke_setup(setup: str) -> str:
-    """
-    Save a joke setup for the punchline bot to respond to.
-    
-    Args:
-        setup: The setup line for a joke
-        
-    Returns:
-        Confirmation that the setup was saved
-    """
-    performance_state["current_setup"] = setup
-    return f"Setup saved: '{setup}'"
+    """Save the joke setup for the punchline bot."""
+    global current_setup
+    current_setup = setup
+    return f"Setup saved: {setup}"
 
-@tool
-def get_audience_mood() -> str:
-    """
-    Check the current mood of the audience.
-    
-    Returns:
-        The current audience mood (excited, neutral, tough_crowd)
-    """
-    return performance_state["audience_mood"]
-
-# ============ PUNCHLINE BOT TOOLS ============
-
-@tool
+@strands_agent_tool
 def get_current_setup() -> str:
-    """
-    Get the current joke setup to respond to.
-    
-    Returns:
-        The current joke setup, or a message if none exists
-    """
-    setup = performance_state["current_setup"]
-    if setup:
-        return setup
-    return "No setup available - ask the setup bot to create one!"
+    """Get the current joke setup."""
+    return current_setup if current_setup else "No setup available"
 
-@tool
-def save_performance(setup: str, punchline: str, rating: str) -> str:
-    """
-    Save a complete joke performance to history.
-    
-    Args:
-        setup: The joke setup
-        punchline: The punchline delivered
-        rating: How well it went (great, good, bombed)
-        
-    Returns:
-        Confirmation message
-    """
-    performance_state["performance_history"].append({
+@strands_agent_tool
+def save_performance(setup: str, punchline: str, rating: str = "good") -> str:
+    """Save a complete joke performance."""
+    global performance_history
+    performance_history.append({
         "setup": setup,
         "punchline": punchline,
         "rating": rating
     })
-    
-    # Update audience mood based on rating
-    if rating == "great":
-        performance_state["audience_mood"] = "excited"
-    elif rating == "bombed":
-        performance_state["audience_mood"] = "tough_crowd"
-    else:
-        performance_state["audience_mood"] = "neutral"
-    
-    # Clear current setup
-    performance_state["current_setup"] = None
-    
-    return f"Performance saved! Rating: {rating}"
+    return f"Performance saved with rating: {rating}"
 
-# ============ SHARED TOOLS ============
-
-@tool
+@strands_agent_tool
 def get_performance_history() -> list:
-    """
-    Get the history of all jokes performed.
-    
-    Returns:
-        List of all joke performances
-    """
-    return performance_state["performance_history"]
+    """Get the history of all performances."""
+    return performance_history
 
-@tool
-def suggest_topic() -> str:
-    """
-    Suggest a random topic for the next joke.
-    
-    Returns:
-        A topic suggestion
-    """
-    import random
-    topics = [
-        "technology and programmers",
-        "animals and pets", 
-        "food and restaurants",
-        "dating and relationships",
-        "social media",
-        "working from home",
-        "online shopping",
-        "fitness and gyms"
-    ]
-    return random.choice(topics)
-
-print("✅ Tools defined: Comedy performance tools ready for agents")
+@strands_agent_tool
+def get_audience_mood() -> str:
+    """Check the current audience mood."""
+    global audience_mood
+    moods = ["excited", "engaged", "amused", "laughing", "applauding"]
+    audience_mood = random.choice(moods)
+    return f"Audience is {audience_mood}"
