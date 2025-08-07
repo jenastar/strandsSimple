@@ -16,12 +16,12 @@ def perform_comedy_show(num_jokes=2):
     setup_bot, punchline_bot, compere = create_agents()
     
     print("\n" + "="*60)
-    print("🎭 WELCOME TO THE AI COMEDY CLUB! 🎭")
+    print("WELCOME TO THE AI COMEDY CLUB!")
     print("="*60)
     
     # Compere introduces the show
     intro = compere("Welcome the audience to the show!")
-    print(f"\n🎤 Compere: {intro}")
+    print(f"\nCompere: {intro}")
     
     # Perform jokes
     for i in range(num_jokes):
@@ -36,7 +36,7 @@ def perform_comedy_show(num_jokes=2):
             f"Create a joke setup about {topic}. "
             f"Save it using the save_joke_setup tool."
         )
-        print(f"🎭 Setup Bot: {setup_response}")
+        print(f"Setup Bot: {setup_response}")
         
         # Dramatic pause
         time.sleep(2)
@@ -46,20 +46,20 @@ def perform_comedy_show(num_jokes=2):
             "Get the current setup and deliver a punchline! "
             "Then save the performance."
         )
-        print(f"🎬 Punchline Bot: {punchline_response}")
+        print(f"Punchline Bot: {punchline_response}")
         
         time.sleep(1)
     
     # Show finale
     print("\n" + "="*60)
     finale = compere("Wrap up the show! Check performance history.")
-    print(f"🎤 Compere: {finale}")
+    print(f"Compere: {finale}")
     
     # Display performance history
-    print("\n📊 Performance History:")
+    print("\nPerformance History:")
     history = get_performance_history()
     for joke in history:
-        print(f"  • {joke['setup'][:50]}... → {joke['punchline'][:50]}...")
+        print(f"  - {joke['setup'][:50]}... -> {joke['punchline'][:50]}...")
         print(f"    Rating: {joke['rating']}")
 
 if __name__ == "__main__":

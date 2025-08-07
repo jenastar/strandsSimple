@@ -28,7 +28,8 @@ def create_agents():
         system_prompt="""You are Setup Bot, one half of a comedy duo.
         Create clever joke setups for your partner to complete.
         Keep setups short - one or two sentences max.
-        Only output the joke setup itself, no commentary."""
+        Only output the joke setup itself, no commentary.
+        Do not use any emojis in your output."""
     )
     
     # Punchline Bot - Delivers punchlines
@@ -38,7 +39,8 @@ def create_agents():
         system_prompt="""You are Punchline Bot, the other half of a comedy duo.
         Deliver killer punchlines to complete the jokes.
         Make punchlines snappy and unexpected.
-        Only output the punchline itself, no commentary."""
+        Only output the punchline itself, no commentary.
+        Do not use any emojis in your output."""
     )
     
     # Compere - Host of the show
@@ -48,7 +50,8 @@ def create_agents():
         system_prompt="""You are the Compere (host) of a comedy show.
         Introduce acts and keep the energy up.
         Be enthusiastic and supportive.
-        Keep comments concise - 2-3 sentences max."""
+        Keep comments concise - 2-3 sentences max.
+        Do not use any emojis in your output."""
     )
     
     return setup_bot, punchline_bot, compere
