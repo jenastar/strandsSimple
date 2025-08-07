@@ -18,32 +18,37 @@ from tools import (
     suggest_topic
 )
 
-# Setup Bot - Creates joke setups
-setup_bot = Agent(
-    model=comedy_model,
-    tools=[save_joke_setup, get_audience_mood, suggest_topic],
-    system_prompt="""You are Setup Bot, one half of a comedy duo.
-    Create clever joke setups for your partner to complete.
-    Keep setups short - one or two sentences max.
-    Only output the joke setup itself, no commentary."""
-)
-
-# Punchline Bot - Delivers punchlines
-punchline_bot = Agent(
-    model=comedy_model,
-    tools=[get_current_setup, save_performance, get_audience_mood],
-    system_prompt="""You are Punchline Bot, the other half of a comedy duo.
-    Deliver killer punchlines to complete the jokes.
-    Make punchlines snappy and unexpected.
-    Only output the punchline itself, no commentary."""
-)
-
-# Compere - Host of the show
-compere = Agent(
-    model=comedy_model,
-    tools=[get_performance_history, get_audience_mood],
-    system_prompt="""You are the Compere (host) of a comedy show.
-    Introduce acts and keep the energy up.
-    Be enthusiastic and supportive.
-    Keep comments concise - 2-3 sentences max."""
-)
+def create_agents():
+    """Create and return the comedy show agents."""
+    
+    # Setup Bot - Creates joke setups
+    setup_bot = Agent(
+        model=comedy_model,
+        tools=[save_joke_setup, get_audience_mood, suggest_topic],
+        system_prompt="""You are Setup Bot, one half of a comedy duo.
+        Create clever joke setups for your partner to complete.
+        Keep setups short - one or two sentences max.
+        Only output the joke setup itself, no commentary."""
+    )
+    
+    # Punchline Bot - Delivers punchlines
+    punchline_bot = Agent(
+        model=comedy_model,
+        tools=[get_current_setup, save_performance, get_audience_mood],
+        system_prompt="""You are Punchline Bot, the other half of a comedy duo.
+        Deliver killer punchlines to complete the jokes.
+        Make punchlines snappy and unexpected.
+        Only output the punchline itself, no commentary."""
+    )
+    
+    # Compere - Host of the show
+    compere = Agent(
+        model=comedy_model,
+        tools=[get_performance_history, get_audience_mood],
+        system_prompt="""You are the Compere (host) of a comedy show.
+        Introduce acts and keep the energy up.
+        Be enthusiastic and supportive.
+        Keep comments concise - 2-3 sentences max."""
+    )
+    
+    return setup_bot, punchline_bot, compere

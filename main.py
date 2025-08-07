@@ -5,12 +5,15 @@ Comedy Show Demo - Clean demonstration of orchestrating Strands agents
 Shows how agents collaborate using tools to share information.
 """
 
-from agents import setup_bot, punchline_bot, compere
+from agents import create_agents
 from tools import suggest_topic, get_performance_history
 import time
 
 def perform_comedy_show(num_jokes=2):
     """Run a comedy show with our agent duo."""
+    
+    # Create agents
+    setup_bot, punchline_bot, compere = create_agents()
     
     print("\n" + "="*60)
     print("🎭 WELCOME TO THE AI COMEDY CLUB! 🎭")

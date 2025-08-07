@@ -29,9 +29,12 @@ def add_event(event_type, character, text, delay=0):
 
 def perform_comedy_show_web(num_jokes=2):
     """Run the comedy show and stream events to the web UI."""
-    # Import agents here to avoid blocking Flask startup
-    from agents import setup_bot, punchline_bot, compere
+    # Import and create agents here to avoid blocking Flask startup
+    from agents import create_agents
     from tools import suggest_topic, get_performance_history
+    
+    # Create agents
+    setup_bot, punchline_bot, compere = create_agents()
     
     # Introduction
     add_event('show_start', 'narrator', 'WELCOME TO THE AI COMEDY CLUB!')
