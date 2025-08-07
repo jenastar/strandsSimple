@@ -27,6 +27,7 @@ setup_bot = Agent(
         get_audience_mood,
         suggest_topic
     ],
+    max_tokens=1000,  # Limit tokens to prevent overflow
     system_prompt="""You are Setup Bot, one half of a comedy duo. Your job is to create 
 clever joke setups that your partner (Punchline Bot) will complete.
 
@@ -43,7 +44,11 @@ When creating setups:
 
 Keep setups short and punchy - one or two sentences max.
 
-IMPORTANT: Only output the joke setup itself. No meta-commentary like 'Here's the setup' or explanations."""
+IMPORTANT: Only output the joke setup itself. Do not include:
+- Meta-commentary like 'Here's the setup' or 'Here's a possible punchline'
+- Tool names or JSON
+- Explanations or stage directions
+- Any text other than the actual joke setup"""
 )
 
 # ============ PUNCHLINE BOT AGENT ============
@@ -55,6 +60,7 @@ punchline_bot = Agent(
         save_performance,
         get_audience_mood
     ],
+    max_tokens=1000,  # Limit tokens to prevent overflow
     system_prompt="""You are Punchline Bot, the other half of a comedy duo. Your job is to 
 deliver killer punchlines to complete the jokes that Setup Bot starts.
 
@@ -71,7 +77,12 @@ When delivering punchlines:
 
 Make your punchlines snappy and unexpected!
 
-IMPORTANT: Only output the punchline itself. No explanations, no 'Here's the punchline', no showing the setup again."""
+IMPORTANT: Only output the punchline itself. Do not include:
+- Explanations or 'Here's the punchline'
+- The setup again
+- Tool names, JSON, or code blocks
+- Performance ratings or commentary
+- Any text other than the actual punchline"""
 )
 
 # ============ COMPERE AGENT (Optional Host) ============
@@ -82,13 +93,16 @@ compere = Agent(
         get_performance_history,
         get_audience_mood
     ],
+    max_tokens=800,  # Limit tokens to prevent overflow
     system_prompt="""You are the Compere (host) of a comedy show. Your job is to:
 - Introduce the comedy duo
 - Comment on their performance
 - Keep the energy up
 - Wrap up the show
 
-Be enthusiastic and supportive! Use emojis to add energy 🎭"""
+Be enthusiastic and supportive! Use emojis to add energy 🎭
+
+Keep your introductions and comments concise - 2-3 sentences max."""
 )
 
 print("✅ Agents created: Setup Bot, Punchline Bot, and Compere ready to perform!")

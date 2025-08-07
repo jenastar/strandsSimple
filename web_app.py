@@ -19,8 +19,60 @@ CORS(app)
 # Queue for streaming events to the browser
 event_queue = queue.Queue()
 
+def clean_agent_output(text):
+    """Remove tool artifacts and meta-commentary from agent output."""
+    # Handle None or non-string input
+    if not text or not isinstance(text, str):
+        return str(text) if text else ""
+    
+    # Remove common prefixes
+    prefixes = [
+        "Here's a possible punchline:",
+        "Here's the setup:",
+        "Here's the punchline:", 
+        "Here's the complete performance:",
+        "I'll deliver the punchline:",
+        "Tool #",
+    ]
+    
+    for prefix in prefixes:
+        if prefix in text:
+            # Take the last part after the prefix
+            parts = text.split(prefix)
+            text = parts[-1].strip() if len(parts) > 1 else text
+    
+    # Remove tool JSON blocks
+    if '{"name"' in text:
+        text = text.split('{"name"')[0].strip()
+    
+    # Remove code blocks
+    if '```' in text:
+        text = text.split('```')[0].strip()
+    
+    # Remove tool references
+    tool_patterns = [
+        'get_current_setup',
+        'save_performance',
+        'save_joke_setup',
+        'get_audience_mood',
+        '"parameters"',
+        '}; {"name"',
+        'Tool #'
+    ]
+    for pattern in tool_patterns:
+        text = text.replace(pattern, '')
+    
+    # Clean up whitespace
+    text = ' '.join(text.split())
+    
+    return text.strip()
+
 def add_event(event_type, character, text, delay=0):
     """Add an event to the queue for streaming to browser."""
+    # Clean the text before sending
+    if event_type == 'speak':
+        text = clean_agent_output(text)
+    
     event = {
         'type': event_type,
         'character': character,
@@ -84,23 +136,7 @@ def perform_comedy_show_web(num_jokes=2):
             else:
                 setup_response = result.message if hasattr(result, 'message') else str(result)
             
-            # Clean up common prefixes that shouldn't be in output
-            prefixes_to_remove = [
-                "Here's a possible punchline:",
-                "Here's the setup:",
-                "Here's the punchline:",
-                "Here's the complete performance:",
-                "I'll deliver the punchline:",
-                "Save Joke Setup:",
-            ]
-            for prefix in prefixes_to_remove:
-                if setup_response.startswith(prefix):
-                    setup_response = setup_response[len(prefix):].strip()
-            
-            # Remove tool artifacts
-            if '{"name"' in setup_response:
-                # Extract just the joke text before any JSON
-                setup_response = setup_response.split('{"name"')[0].strip()
+            # Clean output is now handled in add_event
             print(f"🔍 DEBUG: Setup response: {setup_response[:100]}...", flush=True)
             add_event('speak', 'setup_bot', setup_response)
         except Exception as e:
@@ -128,31 +164,7 @@ def perform_comedy_show_web(num_jokes=2):
             else:
                 punchline_response = result.message if hasattr(result, 'message') else str(result)
             
-            # Clean up common prefixes and tool output
-            prefixes_to_remove = [
-                "Here's a possible punchline:",
-                "Here's the punchline:",
-                "Here's the complete performance:",
-                "I'll deliver the punchline:",
-            ]
-            for prefix in prefixes_to_remove:
-                if prefix in punchline_response:
-                    punchline_response = punchline_response.split(prefix)[-1].strip()
-            
-            # Remove any tool call JSON artifacts
-            if '```' in punchline_response:
-                # Extract text before code blocks
-                punchline_response = punchline_response.split('```')[0].strip()
-            if '{"name"' in punchline_response:
-                # Extract just the punchline before any JSON
-                punchline_response = punchline_response.split('{"name"')[0].strip()
-            if '"parameters"' in punchline_response:
-                # Also check for parameters
-                punchline_response = punchline_response.split('"parameters"')[0].strip()
-            
-            # Clean up any remaining artifacts
-            punchline_response = punchline_response.replace('Tool #1:', '').replace('Tool #2:', '')
-            punchline_response = punchline_response.replace('get_current_setup', '').strip()
+            # Clean output is now handled in add_event
             print(f"🔍 DEBUG: Punchline response: {punchline_response[:100]}...", flush=True)
             add_event('speak', 'punchline_bot', punchline_response)
         except Exception as e:
