@@ -14,7 +14,7 @@ load_dotenv()
 # ============================================
 # CHANGE THIS TO SWITCH MODELS
 # ============================================
-MODEL_CHOICE = "openai"  # Options: "ollama" or "openai"
+MODEL_CHOICE = "ollama"  # Options: "ollama", "gpt-4o-mini", "gpt-5-nano"
 # ============================================
 
 def get_comedy_model():
@@ -31,7 +31,7 @@ def get_comedy_model():
         )
         print("✅ Using Ollama llama3.2:3b (local)")
         
-    elif MODEL_CHOICE == "openai":
+    elif MODEL_CHOICE == "gpt-4o-mini":
         from strands.models.openai import OpenAIModel
         
         api_key = os.getenv("OPENAI_API_KEY")
@@ -46,8 +46,23 @@ def get_comedy_model():
         )
         print("✅ Using OpenAI GPT-4o-mini (API)")
         
+    elif MODEL_CHOICE == "gpt-5-nano":
+        from strands.models.openai import OpenAIModel
+        
+        api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise ValueError("OPENAI_API_KEY not found in environment variables")
+        
+        model = OpenAIModel(
+            api_key=api_key,
+            model_id="gpt-5-nano",  # Experimental fast model
+            temperature=0.8,
+            max_tokens=200
+        )
+        print("✅ Using OpenAI GPT-5-nano (API)")
+        
     else:
-        raise ValueError(f"Unknown MODEL_CHOICE: {MODEL_CHOICE}")
+        raise ValueError(f"Unknown MODEL_CHOICE: {MODEL_CHOICE}. Options: ollama, gpt-4o-mini, gpt-5-nano")
     
     return model
 

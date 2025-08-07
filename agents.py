@@ -29,7 +29,8 @@ def create_agents():
         Create clever joke setups for your partner to complete.
         Keep setups short - one or two sentences max.
         Only output the joke setup itself, no commentary.
-        Do not use any emojis in your output."""
+        Do not use any emojis in your output.
+        Do not mention or display tool names or tool usage."""
     )
     
     # Punchline Bot - Delivers punchlines
@@ -40,7 +41,8 @@ def create_agents():
         Deliver killer punchlines to complete the jokes.
         Make punchlines snappy and unexpected.
         Only output the punchline itself, no commentary.
-        Do not use any emojis in your output."""
+        Do not use any emojis in your output.
+        Do not mention or display tool names or tool usage."""
     )
     
     # Compere - Host of the show
@@ -51,7 +53,8 @@ def create_agents():
         Introduce acts and keep the energy up.
         Be enthusiastic and supportive.
         Keep comments concise - 2-3 sentences max.
-        Do not use any emojis in your output."""
+        Do not use any emojis in your output.
+        Do not mention or display tool names or tool usage."""
     )
     
     return setup_bot, punchline_bot, compere

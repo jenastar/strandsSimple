@@ -32,6 +32,23 @@ def perform_comedy_show_web(num_jokes=2):
     # Import and create agents here to avoid blocking Flask startup
     from agents import create_agents
     from tools import suggest_topic, get_performance_history
+    import io
+    from contextlib import redirect_stdout
+    import re
+    
+    def call_agent_quietly(agent, message):
+        """Call an agent and suppress tool output."""
+        captured_output = io.StringIO()
+        with redirect_stdout(captured_output):
+            response = agent(message)
+        return response
+    
+    def clean_agent_output(response):
+        """Remove tool artifacts from agent output."""
+        text = str(response)
+        # Remove all "Tool #X: tool_name" patterns
+        cleaned = re.sub(r'Tool #\d+: [^\n]*\n?', '', text)
+        return cleaned.strip()
     
     # Create agents
     setup_bot, punchline_bot, compere = create_agents()
@@ -41,8 +58,9 @@ def perform_comedy_show_web(num_jokes=2):
     time.sleep(1)
     
     # Compere introduces the show
-    intro = compere("Welcome the audience to the show!")
-    add_event('speak', 'compere', intro.message if hasattr(intro, 'message') else str(intro))
+    intro = call_agent_quietly(compere, "Welcome the audience to the show!")
+    intro_text = clean_agent_output(intro)
+    add_event('speak', 'compere', intro_text)
     time.sleep(1)
     
     # Perform jokes
@@ -56,11 +74,11 @@ def perform_comedy_show_web(num_jokes=2):
         
         # Setup Bot
         add_event('thinking', 'setup_bot', 'Setup Bot thinking...')
-        result = setup_bot(
+        result = call_agent_quietly(setup_bot,
             f"Create a joke setup about {topic}. "
             f"Save it using the save_joke_setup tool."
         )
-        setup_text = result.message if hasattr(result, 'message') else str(result)
+        setup_text = clean_agent_output(result)
         add_event('speak', 'setup_bot', setup_text)
         
         # Comedic pause
@@ -69,11 +87,11 @@ def perform_comedy_show_web(num_jokes=2):
         
         # Punchline Bot
         add_event('thinking', 'punchline_bot', 'Punchline Bot thinking...')
-        result = punchline_bot(
+        result = call_agent_quietly(punchline_bot,
             "Get the current setup and deliver a punchline! "
             "Then save the performance."
         )
-        punchline_text = result.message if hasattr(result, 'message') else str(result)
+        punchline_text = clean_agent_output(result)
         add_event('speak', 'punchline_bot', punchline_text)
         
         # Audience reaction
@@ -82,8 +100,8 @@ def perform_comedy_show_web(num_jokes=2):
     
     # Finale
     add_event('show_end', 'narrator', 'SHOW FINALE')
-    finale = compere("Wrap up the show! Check performance history.")
-    finale_text = finale.message if hasattr(finale, 'message') else str(finale)
+    finale = call_agent_quietly(compere, "Wrap up the show! Check performance history.")
+    finale_text = clean_agent_output(finale)
     add_event('speak', 'compere', finale_text)
     add_event('audience', 'narrator', 'applause')
     
