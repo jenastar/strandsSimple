@@ -82,6 +82,18 @@ def perform_comedy_show_web(num_jokes=2):
                 setup_response = content[0].get('text', '') if content else str(result)
             else:
                 setup_response = result.message if hasattr(result, 'message') else str(result)
+            
+            # Clean up common prefixes that shouldn't be in output
+            prefixes_to_remove = [
+                "Here's a possible punchline:",
+                "Here's the setup:",
+                "Here's the punchline:",
+                "Here's the complete performance:",
+                "I'll deliver the punchline:",
+            ]
+            for prefix in prefixes_to_remove:
+                if setup_response.startswith(prefix):
+                    setup_response = setup_response[len(prefix):].strip()
             print(f"🔍 DEBUG: Setup response: {setup_response[:100]}...", flush=True)
             add_event('speak', 'setup_bot', setup_response)
         except Exception as e:
@@ -108,6 +120,26 @@ def perform_comedy_show_web(num_jokes=2):
                 punchline_response = content[0].get('text', '') if content else str(result)
             else:
                 punchline_response = result.message if hasattr(result, 'message') else str(result)
+            
+            # Clean up common prefixes and tool output
+            prefixes_to_remove = [
+                "Here's a possible punchline:",
+                "Here's the punchline:",
+                "Here's the complete performance:",
+                "I'll deliver the punchline:",
+            ]
+            for prefix in prefixes_to_remove:
+                if prefix in punchline_response:
+                    punchline_response = punchline_response.split(prefix)[-1].strip()
+            
+            # Remove any tool call JSON artifacts
+            if '```' in punchline_response:
+                # Extract text before code blocks
+                punchline_response = punchline_response.split('```')[0].strip()
+            if '"name":' in punchline_response and '"parameters":' in punchline_response:
+                # Remove JSON tool calls
+                import re
+                punchline_response = re.sub(r'\{[^}]*"name":[^}]*\}', '', punchline_response).strip()
             print(f"🔍 DEBUG: Punchline response: {punchline_response[:100]}...", flush=True)
             add_event('speak', 'punchline_bot', punchline_response)
         except Exception as e:

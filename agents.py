@@ -41,7 +41,9 @@ When creating setups:
 3. Save your setup using save_joke_setup tool
 4. Check audience_mood to adjust your approach
 
-Keep setups short and punchy - one or two sentences max."""
+Keep setups short and punchy - one or two sentences max.
+
+IMPORTANT: Only output the joke setup itself. No meta-commentary like 'Here's the setup' or explanations."""
 )
 
 # ============ PUNCHLINE BOT AGENT ============
@@ -67,7 +69,9 @@ When delivering punchlines:
 3. Rate how well the joke landed (great/good/bombed)
 4. Save the complete performance using save_performance
 
-Make your punchlines snappy and unexpected!"""
+Make your punchlines snappy and unexpected!
+
+IMPORTANT: Only output the punchline itself. No explanations, no 'Here's the punchline', no showing the setup again."""
 )
 
 # ============ COMPERE AGENT (Optional Host) ============
