@@ -14,32 +14,41 @@ import io
 from contextlib import redirect_stdout
 
 def clean_agent_output(response):
-    """Remove tool artifacts from agent output."""
+    """Extract clean message from agent response."""
+    # Convert response to string (uses AgentResult.__str__())
     text = str(response)
     
-    # The structure is: "Tool #X: tool_nameActual Response" (sometimes without newline)
-    # We need to extract just the actual response part
+    # Import here to get current value
+    from models import MODEL_CHOICE
     
-    # Method 1: Split by tool patterns and get the final part
-    parts = re.split(r'Tool #\d+: [^\n\r]*[\n\r]*', text)
+    # Only apply cleanup for Ollama model
+    if MODEL_CHOICE == "ollama":
+        # Remove Tool # patterns
+        if 'Tool #' in text:
+            parts = re.split(r'Tool #\d+: [^\n\r]*[\n\r]*', text)
+            if len(parts) > 1:
+                text = parts[-1].strip()
+        
+        # Remove JSON tool call artifacts from Ollama
+        # Pattern: {"name": "tool_name", "parameters": {...}}
+        if '{"name"' in text:
+            # Remove complete JSON objects that look like tool calls
+            text = re.sub(r'\{"name"\s*:\s*"[^"]+"\s*,\s*"parameters[^}]*\}+', '', text)
+            
+            # Also remove malformed JSON patterns (missing quotes, etc)
+            text = re.sub(r'\{"name":[^}]+\}', '', text)
+            
+            # Clean up any remaining fragments
+            lines = []
+            for line in text.split('\n'):
+                # Skip lines that are just JSON fragments
+                if not (line.strip().startswith('{') and '"name"' in line):
+                    if line.strip() and not line.strip() == '}':
+                        lines.append(line)
+            
+            text = '\n'.join(lines).strip()
     
-    # The last part should be the actual response
-    if len(parts) > 1:
-        cleaned = parts[-1].strip()
-    else:
-        cleaned = text.strip()
-    
-    # Method 2: If the above didn't work, try removing everything before the last tool call
-    if not cleaned or 'Tool #' in cleaned:
-        # Find the last tool call and get everything after it
-        matches = list(re.finditer(r'Tool #\d+: [^\n\r]*[\n\r]*', text))
-        if matches:
-            last_match = matches[-1]
-            cleaned = text[last_match.end():].strip()
-        else:
-            cleaned = text.strip()
-    
-    return cleaned
+    return text if text else "[Processing...]"
 
 def call_agent_quietly(agent, message):
     """Call an agent and suppress tool output."""
@@ -76,7 +85,7 @@ def perform_comedy_show(num_jokes=2):
         # Setup Bot creates the setup
         setup_response = call_agent_quietly(setup_bot,
             f"Create a joke setup about {topic}. "
-            f"Save it using the save_joke_setup tool."
+            f"Only output the setup line, nothing else."
         )
         print(f"Setup Bot: {clean_agent_output(setup_response)}")
         
@@ -85,8 +94,8 @@ def perform_comedy_show(num_jokes=2):
         
         # Punchline Bot delivers the punchline
         punchline_response = call_agent_quietly(punchline_bot,
-            "Get the current setup and deliver a punchline! "
-            "Then save the performance."
+            "Get the current setup and deliver a funny punchline. "
+            "Only output the punchline text, nothing else."
         )
         print(f"Punchline Bot: {clean_agent_output(punchline_response)}")
         

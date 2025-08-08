@@ -14,7 +14,7 @@ load_dotenv()
 # ============================================
 # CHANGE THIS TO SWITCH MODELS
 # ============================================
-MODEL_CHOICE = "ollama"  # Options: "ollama", "gpt-4o-mini", "gpt-5-nano"
+MODEL_CHOICE = "gpt-4o-mini"  # Options: "ollama", "gpt-4o-mini", "gpt-5-nano"
 # ============================================
 
 def get_comedy_model():

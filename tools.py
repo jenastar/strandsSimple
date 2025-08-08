@@ -43,15 +43,17 @@ def get_current_setup() -> str:
     return current_setup if current_setup else "No setup available"
 
 @tool
-def save_performance(setup: str, punchline: str, rating: str = "good") -> str:
-    """Save a complete joke performance."""
-    global performance_history
-    performance_history.append({
-        "setup": setup,
-        "punchline": punchline,
-        "rating": rating
-    })
-    return f"Performance saved with rating: {rating}"
+def save_performance(punchline: str) -> str:
+    """Save the punchline for the current joke."""
+    global performance_history, current_setup
+    if current_setup:
+        performance_history.append({
+            "setup": current_setup,
+            "punchline": punchline,
+            "rating": "good"
+        })
+        return "Performance saved"
+    return "No setup to save"
 
 @tool
 def get_performance_history() -> list:

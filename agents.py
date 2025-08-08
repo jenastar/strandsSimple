@@ -30,7 +30,7 @@ def create_agents():
         Keep setups short - one or two sentences max.
         Only output the joke setup itself, no commentary.
         Do not use any emojis in your output.
-        Do not mention or display tool names or tool usage."""
+        IMPORTANT: Only output the joke text itself. Never output JSON, tool calls, or technical details."""
     )
     
     # Punchline Bot - Delivers punchlines
